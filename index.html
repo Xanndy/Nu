@@ -1,0 +1,4209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nubank — UI Clone (Estudo)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --nu-purple: #820AD1;
+      --nu-purple-bar: #8A05BE;
+      --nu-bg: #EFEFF3;
+      --nu-card: #E7E8EC;
+      --nu-surface: #DCDDDF;
+      --nu-text: #111114;
+      --nu-muted: #5C5C63;
+      --nu-green: #16794C;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141418;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--nu-text);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 412px;
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--nu-bg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        height: min(860px, 95dvh);
+        max-height: min(860px, 95dvh);
+        border-radius: 34px;
+      }
+    }
+
+    /* ================= TELA DE BIOMETRIA (SEM ROLAGEM, TRAVADA EM 100%) ================= */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 25%, #5C3E82 0%, #3E2A5E 45%, #2B1D42 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 18px 18px 26px;
+      color: #fff;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      .lock-screen {
+        position: absolute;
+        height: 100%;
+      }
+    }
+
+    .lock-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .lock-card {
+      width: 100%;
+      background: rgba(24, 18, 34, 0.80);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 26px;
+      padding: 16px 18px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .lock-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .lock-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lock-tab.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .lock-brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .nu-pill-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--nu-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .lock-brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .lock-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .lock-sub {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 14px;
+    }
+
+    .lock-pattern-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .fingerprint-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: #0F0F12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease;
+    }
+.fingerprint-btn:active {
+      transform: scale(0.92);
+    }
+
+
+    .lock-pass-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.28);
+      color: #16161A;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= ÁREA SCROLL (SÓ ATIVA DEPOIS DE DESBLOQUEAR) ================= */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 84px;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ================= HEADER ROXO ================= */
+    .top-header {
+      background: var(--nu-purple);
+      padding: 18px 18px 26px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .profile-avatar-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nucoin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.13);
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 15px 8px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: -0.1px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* ================= CORPO PRINCIPAL ARREDONDADO ================= */
+    .home-sheet {
+      background: var(--nu-bg);
+      border-radius: 22px 22px 0 0;
+      margin-top: -12px;
+      padding: 18px 0 18px;
+    }
+
+    /* ================= CARROSSEL AÇÕES RÁPIDAS ================= */
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 0 16px 18px;
+      scrollbar-width: none;
+    }
+    .actions-row::-webkit-scrollbar { display: none; }
+
+    .action-item {
+      flex: 0 0 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .action-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #E2E3E8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1A1A1E;
+      position: relative;
+    }
+
+    .action-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--nu-bg);
+      color: var(--nu-purple);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .action-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #1F1F24;
+      text-align: center;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* ================= CARDS PRINCIPAIS ================= */
+    .stack {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--nu-card);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .card-title-sm {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--nu-muted);
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+      color: #111;
+    }
+
+    .card-icon-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1F1F24;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      margin-top: 16px;
+      background: var(--nu-surface);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #141418;
+    }
+
+    .status-pill-sub {
+      font-size: 12px;
+      color: #4E4E55;
+      margin-top: 1px;
+    }
+
+    .due-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      color: #4B4B52;
+      margin-top: 8px;
+    }
+
+    .limit-text {
+      font-size: 13px;
+      color: #2B2B30;
+      font-weight: 500;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: #CFCFD6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--nu-purple);
+      border-radius: 999px;
+    }
+
+    .pill-btn-soft {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      border-radius: 999px;
+      padding: 12px;
+      background: var(--nu-surface);
+      color: #141418;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .loan-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #141418;
+      margin-top: 2px;
+    }
+
+    .loan-sub {
+      font-size: 13.5px;
+      color: #55555C;
+      margin-top: 3px;
+    }
+
+    /* ================= DESTAQUES ================= */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 18px 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222226;
+    }
+
+    .section-link {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--nu-purple);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .highlight-card {
+      margin: 0 16px;
+      background: var(--nu-card);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .highlight-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #2D1F14, #8A05BE);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .highlight-text {
+      font-size: 13.5px;
+      line-height: 1.3;
+      color: #18181C;
+      padding-right: 18px;
+    }
+
+    .highlight-cta {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--nu-purple);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .highlight-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--nu-muted);
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    /* ================= MEUS RESUMOS ================= */
+    .summary-grid {
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .summary-card {
+      background: var(--nu-card);
+      border-radius: 22px;
+      padding: 14px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .summary-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--nu-muted);
+    }
+
+    .summary-big {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #141418;
+      margin-top: 4px;
+    }
+
+    .summary-sub {
+      font-size: 12px;
+      color: #55555C;
+      margin-top: 2px;
+    }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--nu-card);
+      margin-left: -6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .av:first-child { margin-left: 0; }
+
+    .mini-card-visual {
+      background: linear-gradient(135deg, #9A2BE2 0%, #6D08AD 100%);
+      border-radius: 14px;
+      padding: 10px 12px;
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      margin-top: 10px;
+    }
+
+    .mc-circles { display: flex; align-items: center; }
+    .mc-c1 { width: 14px; height: 14px; border-radius: 50%; background: #EB001B; }
+    .mc-c2 { width: 14px; height: 14px; border-radius: 50%; background: #F79E1B; margin-left: -6px; opacity: 0.92; }
+
+    .gain-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #42424A;
+    }
+
+    .other-bank-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #DEDFE4;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #141418;
+    }
+
+    .bank-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* ================= CONHEÇA TAMBÉM ================= */
+    .discover-card {
+      margin: 0 16px;
+      background: var(--nu-card);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .discover-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      border: none;
+      background: transparent;
+      border-bottom: 1px solid #D5D6DC;
+      text-align: left;
+      cursor: pointer;
+    }
+    .discover-item:last-child { border-bottom: none; }
+
+    .discover-icon-wrap {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .discover-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #141418;
+    }
+
+    .discover-sub {
+      font-size: 12.5px;
+      color: #55555C;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .rate-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 20px 0 8px;
+    }
+
+    .rate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      background: var(--nu-surface);
+      color: #18181C;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ================= TELA CHEIA: ÁREA PIX (FIEL AOS PRINTS) ================= */
+    .pix-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pix-screen.open {
+      display: flex;
+    }
+
+    .pix-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+
+    .pix-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #2A2A30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .pix-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 18px 34px;
+      scrollbar-width: none;
+    }
+    .pix-scroll::-webkit-scrollbar { display: none; }
+
+    .pix-title {
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.4px;
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+
+    .pix-how-link {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .pix-how-link button {
+      background: none;
+      border: none;
+      color: var(--nu-purple);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .pix-input-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ECEAEF;
+      border: 1.5px solid #B7A4DF;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 24px;
+    }
+
+    .pix-input-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: #18181C;
+      outline: none;
+    }
+    .pix-input-box input::placeholder {
+      color: #67666E;
+    }
+
+    .pix-send-arrow {
+      border: none;
+      background: transparent;
+      color: #4D4C54;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding-left: 8px;
+    }
+
+    .pix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px 10px;
+      margin-bottom: 24px;
+    }
+
+    .pix-action {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pix-circle-wrap {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #E7E6EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #202026;
+    }
+
+    .pix-badge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--nu-purple);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1.5px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .pix-action-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #222228;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .pix-protected-card {
+      width: 100%;
+      border: none;
+      background: #E2DFEE;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 26px;
+    }
+
+    .pix-protected-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #18181C;
+      margin-bottom: 3px;
+    }
+
+    .pix-protected-sub {
+      font-size: 12.5px;
+      color: #54535B;
+      line-height: 1.3;
+    }
+
+    .pix-group-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #56555D;
+      margin-bottom: 10px;
+      padding-top: 8px;
+    }
+
+    .pix-list-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-bottom: 1px solid #DFDEE4;
+      padding: 16px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #1E1E24;
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .pix-list-item:last-child { border-bottom: none; }
+
+    .pix-list-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* ================= TELA CHEIA: TRANSFERIR PIX ================= */
+    .transfer-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .transfer-screen.open {
+      display: flex;
+    }
+    .transfer-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .transfer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 18px 34px;
+      scrollbar-width: none;
+    }
+    .transfer-scroll::-webkit-scrollbar { display: none; }
+    .transfer-title {
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+      margin-top: 6px;
+      margin-bottom: 22px;
+    }
+    .transfer-label {
+      font-size: 13.5px;
+      color: #67666E;
+      margin-bottom: 10px;
+    }
+    .transfer-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #C8C7CE;
+      padding-bottom: 10px;
+      margin-bottom: 26px;
+    }
+    .transfer-input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      color: #18181C;
+      outline: none;
+    }
+    .transfer-input-wrap input::placeholder {
+      color: #9A99A2;
+    }
+    .transfer-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #56555D;
+      margin-bottom: 16px;
+    }
+    .frequent-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .frequent-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .frequent-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #E7E6EB;
+      color: #3E3D45;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .frequent-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #202026;
+      line-height: 1.2;
+    }
+    .frequent-bank {
+      font-size: 10.5px;
+      color: #6B6A72;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .contact-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid #E4E3E9;
+      cursor: pointer;
+      text-align: left;
+    }
+    .contact-row:last-child { border-bottom: none; }
+    .contact-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #E7E6EB;
+      color: #3E3D45;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .contact-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #18181C;
+    }
+
+    /* ================= TELA CHEIA: CONFIRMAR QUEM VAI RECEBER ================= */
+    .confirm-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 98;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .confirm-screen.open {
+      display: flex;
+    }
+    .confirm-top-bar {
+      display: flex;
+      align-items: center;
+      padding: 16px 18px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .confirm-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .confirm-title {
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+      margin-bottom: 30px;
+    }
+    .confirm-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 34px;
+    }
+    .confirm-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #E4E3E9;
+      color: #3E3D45;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .confirm-recipient-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .confirm-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 2px;
+      border-bottom: 1px solid #E5E4EA;
+      text-align: left;
+      cursor: pointer;
+    }
+    .confirm-row-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .confirm-row-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: 0.2px;
+    }
+    .confirm-row-sub {
+      font-size: 12px;
+      color: #6B6A72;
+      margin-top: 2px;
+    }
+    .confirm-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 2px;
+    }
+    .confirm-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: #6E6D75;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .confirm-switch.on {
+      background: var(--nu-purple);
+    }
+    .confirm-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+    .confirm-switch.on::after {
+      transform: translateX(20px);
+    }
+    .confirm-footer {
+      padding: 12px 18px 24px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .confirm-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 15px;
+      background: var(--nu-purple);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= TELA CHEIA: TRANSFERIR VALOR / PAGANDO COM ================= */
+    .amount-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 99;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .amount-screen.open {
+      display: flex;
+    }
+    .amount-top-bar {
+      display: flex;
+      align-items: center;
+      padding: 16px 18px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .amount-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .amount-label-sm {
+      font-size: 13.5px;
+      color: #6B6A72;
+      margin-bottom: 4px;
+    }
+    .amount-recipient {
+      font-size: 15px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .amount-field-wrap {
+      border-bottom: 1px solid #C8C7CE;
+      padding-bottom: 10px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+    }
+    .amount-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.4px;
+      outline: none;
+    }
+    .amount-methods-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .amount-methods-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #18181C;
+    }
+    .amount-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .amount-method-card {
+      position: relative;
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      background: #EAE8EE;
+      padding: 15px 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 156px;
+    }
+    .amount-method-card.selected {
+      border-color: var(--nu-purple);
+      background: #EFEBF6;
+    }
+    .amount-method-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .amount-badge-purple {
+      background: var(--nu-purple);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .amount-method-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #18181C;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+    .amount-method-sub {
+      font-size: 12.5px;
+      color: #5C5B63;
+      line-height: 1.35;
+    }
+    .amount-confirm-footer {
+      padding: 12px 18px 24px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .amount-confirm-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 15px;
+      background: var(--nu-purple);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= TELAS DO FLUXO PIX (REVISÃO, SENHA, PROGRESSO, CONCLUÍDA, COMPROVANTE) ================= */
+    .pix-flow-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 102;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pix-flow-screen.open {
+      display: flex;
+    }
+    .pix-flow-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .pix-flow-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 24px;
+      scrollbar-width: none;
+    }
+    .pix-flow-scroll::-webkit-scrollbar { display: none; }
+    .review-title {
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.4px;
+      margin-bottom: 22px;
+    }
+    .review-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+    .review-val {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--nu-purple);
+    }
+    .review-sub {
+      font-size: 13.5px;
+      color: #55555C;
+      margin-top: 2px;
+    }
+    .review-dest-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--nu-purple);
+      text-transform: uppercase;
+    }
+    .review-dest-bank {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--nu-purple);
+      margin-top: 2px;
+    }
+    .review-arrow {
+      text-align: center;
+      color: #3A3940;
+      font-size: 16px;
+      padding: 4px 0;
+    }
+    .review-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      border-top: 1px solid #E5E4EA;
+    }
+    .review-row-label {
+      font-size: 13px;
+      color: #6B6A72;
+      margin-bottom: 3px;
+    }
+    .review-row-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: #18181C;
+    }
+    .review-footer {
+      padding: 14px 18px 24px;
+      background: #F4F3F7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid #E5E4EA;
+      flex-shrink: 0;
+    }
+    .review-send-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 32px;
+      background: var(--nu-purple);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-title {
+      font-size: 27px;
+      font-weight: 600;
+      color: #18181C;
+      line-height: 1.15;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+    .pin-sub {
+      font-size: 14.5px;
+      color: #5C5B63;
+      line-height: 1.35;
+      margin-bottom: 42px;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 24px;
+    }
+    .pin-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #9D9CA4;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: #18181C;
+      transform: scale(1.12);
+    }
+    .pin-keypad {
+      background: #232428;
+      padding: 10px 10px 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pin-key {
+      height: 54px;
+      border: none;
+      border-radius: 10px;
+      background: #2E3036;
+      color: #E5E7EB;
+      font-size: 22px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-key:active { background: #3F424B; }
+    .pin-key-ok {
+      color: #60A5FA;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .progress-screen {
+      justify-content: flex-end;
+      padding: 36px 24px 56px;
+      background: #F4F3F7;
+    }
+    .progress-step-label {
+      font-size: 28px;
+      font-weight: 500;
+      color: #18181C;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .progress-step-label.done {
+      color: #A1A0A8;
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+    .progress-track-lg {
+      width: 100%;
+      height: 4px;
+      background: #DFDEE4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill-lg {
+      height: 100%;
+      width: 28%;
+      background: var(--nu-purple);
+      border-radius: 999px;
+      transition: width 0.55s ease;
+    }
+    .done-screen {
+      background: #F7F6FA;
+    }
+    .done-screen .pix-flow-top {
+      background: #F7F6FA;
+      padding: 14px 16px 6px;
+    }
+    .done-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 18px 0 28px;
+    }
+    .done-illustration {
+      margin-left: 16px;
+      margin-bottom: 24px;
+    }
+    .done-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #19191D;
+      line-height: 1.2;
+      letter-spacing: -0.35px;
+      margin-bottom: 24px;
+    }
+    .done-amount {
+      font-size: 29px;
+      font-weight: 600;
+      color: #19191D;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+    .done-recipient-line {
+      font-size: 14.5px;
+      color: #6B6A72;
+      margin-top: 6px;
+    }
+    .done-recipient-line strong {
+      color: #2A2A30;
+      font-weight: 600;
+    }
+    .done-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #E5E4EA;
+      font-size: 14.5px;
+    }
+    .done-meta-row:first-of-type {
+      border-top: 1px solid #E5E4EA;
+    }
+    .done-protect-card {
+      margin-top: 26px;
+      background: #E4E1EE;
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .done-protect-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #19191D;
+      margin-bottom: 4px;
+    }
+    .done-protect-sub {
+      font-size: 13px;
+      color: #5C5B63;
+      line-height: 1.35;
+    }
+    .done-footer {
+      padding: 12px 18px 26px;
+      background: #F7F6FA;
+      flex-shrink: 0;
+    }
+    .done-receipt-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 20px;
+      background: #820AD1;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .receipt-brand {
+      display: inline-flex;
+      align-items: flex-end;
+      font-size: 26px;
+      font-weight: 800;
+      color: #18181C;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .receipt-title {
+      font-size: 25px;
+      font-weight: 600;
+      color: #18181C;
+      line-height: 1.15;
+    }
+    .receipt-date {
+      font-size: 14px;
+      color: #5C5B63;
+      margin-top: 8px;
+      margin-bottom: 24px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid #E5E4EA;
+      font-size: 14.5px;
+    }
+    .receipt-section {
+      font-size: 13.5px;
+      color: #6B6A72;
+      margin-top: 22px;
+      margin-bottom: 6px;
+    }
+    .receipt-legal {
+      font-size: 14px;
+      color: #27272C;
+      line-height: 1.45;
+      margin-top: 22px;
+    }
+
+
+    /* ================= ABA INVESTIMENTOS (FIEL ÀS 3 FOTOS) ================= */
+    .invest-screen {
+      background: #F4F3F7;
+      min-height: 100%;
+      padding: 16px 16px 28px;
+      color: #18181C;
+    }
+    .invest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .invest-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.3px;
+    }
+    .invest-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .invest-icon-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #2B2B30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .invest-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .invest-total-label {
+      font-size: 14px;
+      color: #5C5B63;
+      margin-bottom: 2px;
+    }
+    .invest-total-val {
+      font-size: 25px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+    }
+    .invest-gain-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      color: #42424A;
+      margin-top: 6px;
+    }
+    .invest-btn-purple {
+      border: none;
+      border-radius: 999px;
+      background: #820AD1;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 12px 26px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .invest-banner {
+      background: #E2DFEE;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+    .invest-banner-text {
+      font-size: 14px;
+      line-height: 1.32;
+      color: #25242B;
+    }
+    .invest-banner-close {
+      border: none;
+      background: transparent;
+      color: #4A4952;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .invest-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #232328;
+      margin: 10px auto 18px;
+    }
+    .invest-quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .invest-quick-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .invest-quick-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #E7E6EB;
+      color: #25242B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .invest-quick-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #25242B;
+    }
+    .invest-list-card {
+      background: #ECEAEF;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    .invest-item-sub {
+      font-size: 13.5px;
+      color: #63626A;
+      margin-bottom: 2px;
+    }
+    .invest-item-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181C;
+      line-height: 1.25;
+    }
+    .invest-item-meta {
+      font-size: 13px;
+      color: #5C5B63;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .invest-section-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #18181C;
+      margin: 22px 0 12px;
+    }
+    .invest-featured-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .invest-featured-row::-webkit-scrollbar { display: none; }
+    .invest-featured-card {
+      flex: 0 0 245px;
+      background: #E8E6EE;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      border: none;
+      cursor: pointer;
+    }
+    .invest-featured-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .invest-cdb-pill {
+      background: #5B6CF9;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+    }
+    .invest-fgc-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #5B6CF9;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .invest-featured-rate {
+      font-size: 18px;
+      font-weight: 600;
+      color: #18181C;
+      margin-bottom: 4px;
+    }
+    .invest-featured-sub {
+      font-size: 13px;
+      color: #5C5B63;
+    }
+    .invest-insurance-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 20px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+    }
+    .invest-rate-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 14px 0 6px;
+    }
+    .invest-rate-link {
+      border: none;
+      background: transparent;
+      color: #820AD1;
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+
+    /* ================= ABA EMPRÉSTIMOS (FIEL ÀS 3 FOTOS) ================= */
+    .loans-screen {
+      background: #F4F3F7;
+      min-height: 100%;
+      padding: 16px 16px 30px;
+      color: #18181C;
+    }
+    .loans-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .loans-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.3px;
+    }
+    .loans-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #EAE8EF;
+      border-radius: 999px;
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+    .loans-seg-btn {
+      border: none;
+      background: transparent;
+      color: #5C5B63;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .loans-seg-btn.active {
+      background: #F7F6FA;
+      color: #18181C;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .loans-sub-heading {
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181C;
+      margin-bottom: 12px;
+    }
+    .loans-option-card {
+      background: #ECEAEF;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+    }
+    .loans-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .loans-option-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181C;
+    }
+    .loans-sim-btn {
+      border: none;
+      border-radius: 999px;
+      background: #820AD1;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 22px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .loans-option-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .loans-col-label {
+      font-size: 13px;
+      color: #67666E;
+      margin-bottom: 3px;
+    }
+    .loans-col-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181C;
+    }
+    .loans-boost-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .loans-boost-row::-webkit-scrollbar { display: none; }
+    .loans-boost-card {
+      flex: 0 0 245px;
+      background: #ECEAEF;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: left;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 188px;
+    }
+    .loans-boost-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181C;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .loans-boost-sub {
+      font-size: 13.5px;
+      color: #5C5B63;
+      line-height: 1.38;
+    }
+    .loans-boost-cta {
+      margin-top: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #820AD1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .loans-catalog-card {
+      background: #ECEAEF;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .loans-catalog-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 18px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      border-bottom: 1px solid #E2E0E6;
+    }
+    .loans-catalog-item:last-child { border-bottom: none; }
+    .loans-catalog-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #18181C;
+      margin-bottom: 3px;
+    }
+    .loans-catalog-sub {
+      font-size: 13.5px;
+      color: #5C5B63;
+      line-height: 1.35;
+    }
+    .loans-rate-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: #ECEAEF;
+      color: #18181C;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 15px 20px;
+      cursor: pointer;
+    }
+
+
+    /* ================= ABA NUCEL (FIEL ÀS 2 FOTOS) ================= */
+    .nucel-screen {
+      background: #F4F3F7;
+      min-height: 100%;
+      padding: 16px 16px 32px;
+      color: #18181C;
+    }
+    .nucel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .nucel-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.3px;
+    }
+    .nucel-banner {
+      border-radius: 18px;
+      overflow: hidden;
+      background: #E6E3EC;
+      margin-bottom: 24px;
+      aspect-ratio: 16 / 10;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nucel-banner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .nucel-sub {
+      text-align: center;
+      font-size: 14px;
+      color: #5C5B63;
+      margin-bottom: 4px;
+    }
+    .nucel-price {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 600;
+      color: #18181C;
+      letter-spacing: -0.6px;
+      margin-bottom: 22px;
+    }
+    .nucel-cta-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+    .nucel-cta-btn {
+      border: none;
+      border-radius: 999px;
+      background: #820AD1;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 34px;
+      cursor: pointer;
+    }
+    .nucel-benefits-card {
+      background: #ECEAEF;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .nucel-benefit-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      border-bottom: 1px solid #E2E0E6;
+    }
+    .nucel-benefit-row:last-child { border-bottom: none; }
+    .nucel-benefit-text {
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: #222128;
+      font-weight: 400;
+    }
+    .nucel-rate-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: #ECEAEF;
+      color: #18181C;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 15px 20px;
+      cursor: pointer;
+    }
+
+    /* ================= OUTRAS ABAS ================= */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .sub-header {
+      background: var(--nu-purple);
+      color: #fff;
+      padding: 22px 18px 24px;
+      border-radius: 0 0 22px 22px;
+    }
+
+
+    /* ================= TELA CHEIA: EXTRATO (IGUAL AO PRINT) ================= */
+    .statement-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 96;
+      background: #F4F3F7;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      color: #18181C;
+    }
+    .statement-screen.open { display: flex; }
+    .statement-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+      background: #F4F3F7;
+      flex-shrink: 0;
+    }
+    .statement-top-actions { display: flex; align-items: center; gap: 4px; }
+    .statement-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 36px;
+      scrollbar-width: none;
+    }
+    .statement-scroll::-webkit-scrollbar { display: none; }
+    .statement-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #EAE9EE;
+      border-radius: 999px;
+      padding: 3px;
+      margin-bottom: 22px;
+    }
+    .statement-seg-btn {
+      border: none;
+      background: transparent;
+      color: #5C5B63;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .statement-seg-btn.active {
+      background: #FFFFFF;
+      color: #18181C;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .statement-hero { text-align: center; margin-bottom: 20px; }
+    .statement-balance-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: #5C5B63;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .statement-balance-val {
+      font-size: 31px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+      color: #18181C;
+      line-height: 1.15;
+    }
+    .statement-cdi-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: #E2E1E7;
+      color: #3A3940;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .statement-quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+    .statement-quick-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .statement-quick-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #E6E5EA;
+      color: #202026;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .statement-quick-label { font-size: 12px; font-weight: 500; color: #222228; line-height: 1.15; }
+    .statement-sep-card {
+      background: #ECEBEF;
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      cursor: pointer;
+    }
+    .statement-sep-title { font-size: 14.5px; font-weight: 600; color: #18181C; }
+    .statement-sep-sub { font-size: 12.5px; color: #67666E; margin-top: 2px; }
+    .statement-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .statement-section-title { font-size: 15px; font-weight: 600; color: #18181C; }
+    .statement-link-purple {
+      border: none;
+      background: none;
+      color: var(--nu-purple);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .statement-banks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .statement-bank-card {
+      background: #ECEBEF;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 106px;
+    }
+    .statement-bank-name { font-size: 12px; color: #5C5B63; }
+    .statement-bank-val { font-size: 15.5px; font-weight: 600; color: #18181C; margin-top: 2px; }
+    .statement-list-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 13px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+    }
+    .statement-list-title { font-size: 14.5px; font-weight: 600; color: #18181C; }
+    .statement-list-sub { font-size: 12.5px; color: #67666E; margin-top: 2px; }
+    .statement-rate-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: none;
+      color: #42414A;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin: 18px 0 22px;
+      cursor: pointer;
+    }
+    .statement-search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #E8E7EC;
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
+    }
+    .statement-search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: #18181C;
+      outline: none;
+    }
+    .statement-search-box input::placeholder { color: #67666E; }
+    .statement-filters-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .statement-filter-chip {
+      border: 1px solid #D8D7DE;
+      background: #FFFFFF;
+      color: #3A3940;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .statement-filter-chip.active {
+      background: var(--nu-purple);
+      border-color: var(--nu-purple);
+      color: #FFFFFF;
+    }
+    .statement-date-label { font-size: 12.5px; font-weight: 500; color: #67666E; margin: 14px 0 6px; }
+    .tx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; }
+    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tx-icon-box {
+      width: 36px; height: 36px; border-radius: 10px; background: #ECEBEF; color: #2A2A30;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: none; cursor: pointer;
+    }
+    .tx-title { font-size: 14px; font-weight: 600; color: #18181C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 12px; color: #67666E; margin-top: 2px; }
+    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-amount { font-size: 13.5px; font-weight: 600; color: #18181C; }
+    .tx-amount.in { color: var(--nu-green); }
+    .tx-toggle-btn {
+      border: 1px solid #D5D4DC; background: #FFFFFF; color: #3A3940;
+      border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+    .tx-toggle-btn.in { border-color: #9ED5BA; background: #EAF7F0; color: var(--nu-green); }
+
+    /* ================= BARRA INFERIOR ================= */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: #FFFFFF;
+      border-top: 1px solid #E4E4E9;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 4px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #5A5A62;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--nu-purple);
+      font-weight: 600;
+    }
+
+    /* ================= BOTTOM SHEET & TOAST ================= */
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 110;
+      display: none;
+      align-items: flex-end;
+    }
+    .backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      background: #fff;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 18px 28px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      position: relative;
+      z-index: 125;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D4D4D8;
+      margin: 0 auto 14px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141418;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      z-index: 130;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .toast.show { display: block; }
+    /* ================= EDIÇÃO POR PRESSÃO LONGA (5s) ================= */
+    .longpress-holding {
+      outline: 2px solid var(--nu-purple);
+      outline-offset: 2px;
+      border-radius: 10px;
+      box-shadow: 0 0 0 6px rgba(130, 10, 209, 0.14);
+      transform: scale(0.985);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .longpress-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #820AD1, #C084FC);
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0;
+      transition: width 0.05s linear;
+    }
+    .longpress-progress-bar.active { opacity: 1; }
+
+    .crop-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 320px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #141418;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .crop-stage:active { cursor: grabbing; }
+    .crop-stage img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      max-width: none;
+      pointer-events: none;
+    }
+    .crop-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .crop-zoom-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 auto 16px;
+      max-width: 320px;
+    }
+    .crop-zoom-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #ECEAEF;
+      color: #18181C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .crop-zoom-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--nu-purple);
+    }
+    .crop-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+    }
+    .crop-btn-cancel {
+      padding: 13px;
+      border-radius: 999px;
+      border: none;
+      background: #ECEAEF;
+      color: #18181C;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .crop-btn-save {
+      padding: 13px;
+      border-radius: 999px;
+      border: none;
+      background: var(--nu-purple);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+  <meta name="theme-color" content="#820AD1" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="holdProgressBar" class="longpress-progress-bar"></div>
+
+    <!-- ==================== TELA DE BIOMETRIA (SEM ROLAGEM) ==================== -->
+    <div id="lockScreen" class="lock-screen">
+      <div class="lock-card">
+        <div class="lock-tabs">
+          <button class="lock-tab active" onclick="showToast('Impressão digital ativa')">Impressão digital</button>
+          <button class="lock-tab" onclick="showToast('Reconhecimento facial simulado')">Rosto</button>
+        </div>
+
+        <div class="lock-brand-row">
+          <div class="nu-pill-icon">nu</div>
+          <span class="lock-brand-name">Nubank</span>
+        </div>
+
+        <div class="lock-title">Nubank</div>
+        <div class="lock-sub">Desbloqueie seu celular</div>
+        <button class="lock-pattern-btn" onclick="unlock()">Usar padrão</button>
+      </div>
+
+      <button id="fingerprintBtn" class="fingerprint-btn" onclick="unlockWithDelay()" aria-label="Desbloquear com biometria">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+          <path d="M2 12a10 10 0 0 1 18-6"/>
+          <path d="M2 16h.01"/>
+          <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+          <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        </svg>
+      </button>
+
+      <button class="lock-pass-btn" onclick="unlock()">Usar senha do celular</button>
+    </div>
+
+    <!-- ==================== CONTEÚDO COM SCROLL ==================== -->
+    <div id="scrollArea" class="scroll-area">
+
+      <!-- ABA INÍCIO -->
+      <div id="tab-home" class="tab-pane active">
+        <header class="top-header">
+          <div class="header-left">
+            <input type="file" id="profilePhotoInput" accept="image/*" style="display:none" onchange="handleProfilePhotoUpload(event)">
+            <button class="profile-avatar-btn" id="profileAvatarBtn" onclick="openSheet('profile')" aria-label="Foto de perfil">
+              <svg id="profilePlaceholderIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                <circle cx="9.5" cy="10.5" r="2"/>
+                <path d="M6.5 17c.7-1.6 1.8-2.3 3-2.3s2.3.7 3 2.3"/>
+                <path d="M19 3v6M16 6h6"/>
+              </svg>
+              <img id="profileAvatarImg" alt="Foto de perfil" style="display:none" />
+            </button>
+            <button class="nucoin-btn" onclick="showToast('NuCoin (simulação)')">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="12,2.2 20.5,7.1 20.5,16.9 12,21.8 3.5,16.9 3.5,7.1" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round" fill="none"/>
+                <text x="12" y="15.8" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">3</text>
+              </svg>
+              <span>NuCoin</span>
+            </button>
+          </div>
+          <div class="header-right">
+            <button class="icon-btn" onclick="togglePrivacy()" aria-label="Ocultar saldo">
+              <svg id="eyeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="showToast('Central de ajuda (demo)')" aria-label="Ajuda">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M9.6 9.5a2.4 2.4 0 0 1 4.6.9c0 1.4-2.2 1.8-2.2 3.3"/>
+                <circle cx="12" cy="16.8" r="0.8" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+            <button class="icon-btn" onclick="openSheet('menu')" aria-label="Menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="home-sheet">
+          <!-- Ações Rápidas -->
+          <div class="actions-row">
+            <button class="action-item" onclick="openPixScreen()">
+              <div class="action-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                  <rect x="8.5" y="3.5" width="7" height="7" rx="1.2" transform="rotate(45 12 7)"/>
+                  <rect x="3.5" y="8.5" width="7" height="7" rx="1.2" transform="rotate(45 7 12)"/>
+                  <rect x="13.5" y="8.5" width="7" height="7" rx="1.2" transform="rotate(45 17 12)"/>
+                  <rect x="8.5" y="13.5" width="7" height="7" rx="1.2" transform="rotate(45 12 17)"/>
+                </svg>
+              </div>
+              <span class="action-label">Pix</span>
+            </button>
+
+            <button class="action-item" onclick="showToast('Pagar boleto (demo)')">
+              <div class="action-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="4" y="8.5" width="2.1" height="7" rx="0.5"/>
+                  <rect x="7.8" y="8.5" width="1.3" height="7" rx="0.4"/>
+                  <rect x="10.8" y="8.5" width="2.6" height="7" rx="0.5"/>
+                  <rect x="15.1" y="8.5" width="1.4" height="7" rx="0.4"/>
+                  <rect x="18.1" y="8.5" width="2.0" height="7" rx="0.5"/>
+                </svg>
+              </div>
+              <span class="action-label">Pagar</span>
+            </button>
+
+            <button class="action-item" onclick="switchTab('loans')">
+              <div class="action-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8.5" r="4.5"/>
+                  <path d="M12 6.3v4.4M13.2 7.4c-.3-.3-.8-.4-1.2-.4-.7 0-1.2.3-1.2.8 0 .5.4.7 1.2.9.8.2 1.2.4 1.2 1 0 .5-.5.8-1.2.8-.5 0-1-.2-1.3-.5"/>
+                  <path d="M5.5 16.5h4.2l1.8 1.2h4.2a1.3 1.3 0 0 1 0 2.6H9.8l-4.3-1.2"/>
+                </svg>
+                <span class="action-badge">Novo</span>
+              </div>
+              <span class="action-label">Pegar<br>emprestado</span>
+            </button>
+
+            <button class="action-item" onclick="openSheet('cards')">
+              <div class="action-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <path d="M12 4.5v15"/>
+                  <path d="M15.6 8.6c-.5-1.1-1.9-1.8-3.6-1.8-2 0-3.4 1-3.4 2.4 0 1.5 1.3 2.1 3.4 2.6 2.1.5 3.6 1.1 3.6 2.8 0 1.5-1.5 2.6-3.6 2.6-1.8 0-3.2-.7-3.8-1.9"/>
+                </svg>
+              </div>
+              <span class="action-label">Converter<br>limite</span>
+            </button>
+
+            <button class="action-item" onclick="openSheet('cards')">
+              <div class="action-circle">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="6" width="18" height="12" rx="2.5"/>
+                  <path d="M3 10h18"/>
+                </svg>
+              </div>
+              <span class="action-label">Meus<br>cartões</span>
+            </button>
+          </div>
+
+          <!-- Cards Principais -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title-sm">Saldo principal</div>
+                  <div class="card-value" id="balanceVal" data-edit-key="balance" data-edit-label="Saldo principal" data-edit-type="currency">R$ 1.518,58</div>
+                </div>
+                <div class="card-icon-chip" onclick="openStatementScreen()">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="3"/>
+                    <path d="M3.5 9.5h17"/>
+                    <rect x="13.5" y="12.5" width="4" height="2.4" rx="1"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="status-pill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16794C" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                <div>
+                  <div class="status-pill-title">Tudo sob controle</div>
+                  <div class="status-pill-sub">Nenhuma conta nos próximos 7 dias</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-row">
+                <div>
+                  <div class="card-title-sm">Cartão de crédito</div>
+                  <div class="card-value" id="invoiceVal" data-edit-key="invoice" data-edit-label="Fatura do cartão" data-edit-type="currency">R$ 499,89</div>
+                </div>
+                <div class="card-icon-chip" onclick="openSheet('cards')">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3.5" y="6" width="17" height="12" rx="3"/>
+                    <circle cx="9.5" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="due-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span data-edit-label="Data de fechamento">Fecha em 28 dez.</span>
+              </div>
+              <div class="limit-text"><span id="limitVal" data-edit-key="limitTotal" data-edit-label="Limite disponível do cartão (R$)" data-edit-type="limitTotal">R$ 0,11</span> disponível</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="limitFill" style="width: 99%;"></div>
+              </div>
+              <button class="pill-btn-soft" onclick="payInvoice()">Aliviar fatura</button>
+            </div>
+
+            <div class="card" style="cursor:pointer" onclick="switchTab('loans')">
+              <div class="card-row" style="align-items:center">
+                <div>
+                  <div class="card-title-sm">Empréstimos</div>
+                  <div class="loan-title">Consignado Público</div>
+                  <div class="loan-sub">e mais 2 opções de empréstimos</div>
+                </div>
+                <div class="card-icon-chip">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8.5" r="4.5"/>
+                    <path d="M12 6.3v4.4M13.2 7.4c-.3-.3-.8-.4-1.2-.4-.7 0-1.2.3-1.2.8 0 .5.4.7 1.2.9.8.2 1.2.4 1.2 1 0 .5-.5.8-1.2.8-.5 0-1-.2-1.3-.5"/>
+                    <path d="M5.5 16.5h4.2l1.8 1.2h4.2a1.3 1.3 0 0 1 0 2.6H9.8l-4.3-1.2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Destaques -->
+          <div id="highlightBlock">
+            <div class="section-header">
+              <div class="section-title">Destaques</div>
+            </div>
+            <div class="highlight-card">
+              <button class="highlight-close" onclick="document.getElementById('highlightBlock').style.display='none'">&times;</button>
+              <div class="highlight-thumb">Carteiras<br>Digitais</div>
+              <div>
+                <div class="highlight-text">Adicione seu cartão Nubank nas carteiras digitais.</div>
+                <button class="highlight-cta" onclick="openSheet('cards')">Gerenciar cartões</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meus resumos -->
+          <div class="section-header">
+            <div class="section-title">Meus resumos</div>
+          </div>
+          <div class="summary-grid">
+            <button class="summary-card" onclick="openSheet('caixinhas')">
+              <div>
+                <div class="summary-label">Caixinhas</div>
+                <div class="summary-big">4 rendendo</div>
+                <div class="summary-sub">Verifique os ganhos</div>
+              </div>
+              <div class="avatar-stack">
+                <div class="av" style="background:#820AD1">R</div>
+                <div class="av" style="background:#52525B">C</div>
+                <div class="av" style="background:#D4D4D8;color:#222">+2</div>
+              </div>
+            </button>
+
+            <button class="summary-card" onclick="openSheet('cards')">
+              <div class="summary-label">Meus cartões</div>
+              <div class="mini-card-visual">
+                <div style="font-size:10px;opacity:.8">nu</div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:12px;font-weight:500">2 cartões</span>
+                  <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
+                </div>
+              </div>
+            </button>
+
+            <button class="summary-card" onclick="switchTab('invest')">
+              <div>
+                <div class="summary-label">Investimentos</div>
+                <div class="summary-big" id="investSumVal" data-edit-key="investTotal" data-edit-label="Total em investimentos" data-edit-type="currency">R$ 49.869,87</div>
+              </div>
+              <div class="gain-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16794C" stroke-width="2.4"><path d="M4 16l5-5 4 4 7-7"/></svg>
+                <div>
+                  <div>Em 12 meses</div>
+                  <div style="font-weight:600;color:#18181C" id="investGainVal" data-edit-key="investGain" data-edit-label="Rendimento em 12 meses" data-edit-type="currency">+ R$ 6.186,99</div>
+                </div>
+              </div>
+            </button>
+
+            <div class="summary-card">
+              <div class="summary-label">Outras contas</div>
+              <div>
+                <div class="other-bank-row">
+                  <div class="bank-dot" style="background:#D7F0EC;color:#0F766E">SOF</div>
+                  <span class="static-zero">R$ 0,00</span>
+                </div>
+                <div class="other-bank-row">
+                  <div class="bank-dot" style="background:#18181B;color:#4ADE80;border:2px solid #4ADE80">O</div>
+                  <span class="static-zero">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conheça também -->
+          <div class="section-header">
+            <div class="section-title">Conheça também</div>
+            <button class="section-link" onclick="showToast('Todos os produtos (demo)')">Todos</button>
+          </div>
+          <div class="discover-card">
+            <button class="discover-item" onclick="showToast('Pix Protegido (simulação)')">
+              <div class="discover-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 48 48">
+                  <rect x="11" y="6" width="26" height="34" rx="13" fill="#B5B7CE" opacity="0.55"/>
+                  <ellipse cx="24" cy="36" rx="14" ry="5" fill="#9A42E8"/>
+                  <ellipse cx="24" cy="30" rx="8" ry="3.2" fill="#820AD1"/>
+                  <ellipse cx="24" cy="24" rx="8" ry="3.2" fill="#A855F7"/>
+                  <ellipse cx="24" cy="18" rx="8" ry="3.2" fill="#C084FC"/>
+                  <circle cx="35" cy="34" r="5" fill="#4C0677"/>
+                </svg>
+              </div>
+              <div>
+                <div class="discover-title">Pix Protegido</div>
+                <div class="discover-sub">Contra golpes e fraudes</div>
+              </div>
+            </button>
+            <button class="discover-item" onclick="showToast('Seguro Vida (simulação)')">
+              <div class="discover-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 48 48">
+                  <rect x="11" y="6" width="26" height="34" rx="13" fill="#B5B7CE" opacity="0.55"/>
+                  <ellipse cx="24" cy="36" rx="14" ry="5" fill="#9A42E8"/>
+                  <circle cx="24" cy="20" r="5.5" fill="#A855F7"/>
+                  <path d="M15 34c0-5 4-8 9-8s9 3 9 8" fill="#820AD1"/>
+                </svg>
+              </div>
+              <div>
+                <div class="discover-title">Seguro Vida</div>
+                <div class="discover-sub">Proteja quem você mais ama</div>
+              </div>
+            </button>
+            <button class="discover-item" onclick="showToast('Seguro Celular (simulação)')">
+              <div class="discover-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 48 48">
+                  <rect x="11" y="6" width="26" height="34" rx="13" fill="#B5B7CE" opacity="0.55"/>
+                  <ellipse cx="24" cy="36" rx="14" ry="5" fill="#9A42E8"/>
+                  <rect x="16" y="12" width="16" height="23" rx="3.5" fill="#820AD1" transform="rotate(-10 24 23)"/>
+                  <rect x="18" y="14" width="12" height="19" rx="2" fill="#C4B5FD" transform="rotate(-10 24 23)"/>
+                </svg>
+              </div>
+              <div>
+                <div class="discover-title">Seguro Celular</div>
+                <div class="discover-sub">Proteção além da capinha</div>
+              </div>
+            </button>
+            <button class="discover-item" onclick="showToast('Criptomoedas (simulação)')">
+              <div class="discover-icon-wrap">
+                <svg width="42" height="42" viewBox="0 0 48 48">
+                  <rect x="12" y="25" width="24" height="14" rx="5" fill="#7C8AD9"/>
+                  <circle cx="19" cy="18" r="6" fill="#A7B1E8"/>
+                  <circle cx="30" cy="21" r="6.5" fill="#8C99E0"/>
+                  <text x="30" y="24" text-anchor="middle" font-size="8" fill="#4C0677" font-weight="bold">₿</text>
+                </svg>
+              </div>
+              <div>
+                <div class="discover-title">Criptomoedas</div>
+                <div class="discover-sub">Compre a partir de R$1 Bitcoin, dólar digital e mais opções</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="rate-wrap">
+            <button class="rate-btn" onclick="showToast('Obrigado pela avaliação!')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+              <span>Avalie esta tela</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTRAS ABAS -->
+      <div id="tab-invest" class="tab-pane">
+        <div class="invest-screen">
+          <div class="invest-top">
+            <div class="invest-title">Investimentos</div>
+            <div class="invest-top-actions">
+              <button class="invest-icon-btn" onclick="togglePrivacy()" aria-label="Ocultar valores">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+              <button class="invest-icon-btn" onclick="showToast('Ajuda de Investimentos (demo)')" aria-label="Ajuda">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="9.5"/>
+                  <path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.4-2.2 1.8-2.2 3.3"/>
+                  <circle cx="12" cy="16.9" r="0.85" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="invest-hero">
+            <div>
+              <div class="invest-total-label">Total investido</div>
+              <div class="invest-total-val" id="investTabTotal" data-edit-key="investTotal" data-edit-label="Total investido" data-edit-type="currency">R$ 49.869,87</div>
+              <div class="invest-gain-line">
+                <span style="color:#18181C;font-weight:700">&uarr;</span>
+                <span id="investTabGain" data-edit-key="investGain" data-edit-label="Rendimento em 12 meses" data-edit-type="currency">R$ 6.186,99</span>
+                <span>em 12 meses</span>
+              </div>
+            </div>
+            <button class="invest-btn-purple" onclick="showToast('Investir (simulação)')">Investir</button>
+          </div>
+
+          <div id="investBanner">
+            <div class="invest-banner">
+              <div class="invest-banner-text"><strong>Caixinhas</strong> agora faz parte da sua carteira de investimentos.</div>
+              <button class="invest-banner-close" onclick="document.getElementById('investBanner').style.display='none'" aria-label="Fechar aviso">&times;</button>
+            </div>
+            <div class="invest-dot"></div>
+          </div>
+
+          <div class="invest-quick-row">
+            <button class="invest-quick-btn" onclick="showToast('Análises (simulação)')">
+              <div class="invest-quick-circle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 17l5-5 3 3 8-8"/>
+                  <path d="M16 17l2 2 3.5-3.5"/>
+                </svg>
+              </div>
+              <span class="invest-quick-label">Análises</span>
+            </button>
+            <button class="invest-quick-btn" onclick="openStatementScreen()">
+              <div class="invest-quick-circle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 5v14M8 5l-3 3M8 5l3 3"/>
+                  <path d="M16 19V5M16 19l-3-3M16 19l3-3"/>
+                </svg>
+              </div>
+              <span class="invest-quick-label">Histórico</span>
+            </button>
+            <button class="invest-quick-btn" onclick="showToast('Relatórios (simulação)')">
+              <div class="invest-quick-circle">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <path d="M6 3h9l4 4v14H6z"/>
+                  <path d="M15 3v4h4"/>
+                  <rect x="9.5" y="12" width="5" height="5" rx="0.8"/>
+                </svg>
+              </div>
+              <span class="invest-quick-label">Relatórios</span>
+            </button>
+          </div>
+
+          <button class="invest-list-card" onclick="openSheet('caixinhas')">
+            <div>
+              <div class="invest-item-sub">Objetivos</div>
+              <div class="invest-item-title">4 Caixinhas</div>
+              <div class="invest-item-meta">
+                <span style="font-size:10px;color:#18181C">&#9650;</span>
+                <span id="investCaixinhasGain">R$ 6.186,99</span>
+              </div>
+            </div>
+            <div class="avatar-stack" style="margin-top:0">
+              <div class="av" style="background:#52525B">R</div>
+              <div class="av" style="background:#71717A">C</div>
+              <div class="av" style="background:#E4E4E7;color:#18181C">+2</div>
+            </div>
+          </button>
+
+          <button class="invest-list-card" onclick="showToast('CDB exclusivo 100% do CDI (simulação)')">
+            <div>
+              <div class="invest-item-sub">CDB exclusivo</div>
+              <div class="invest-item-title">100% do CDI</div>
+              <div class="invest-item-meta" style="color:#820AD1;font-weight:500">Resgate diário</div>
+            </div>
+            <svg width="46" height="36" viewBox="0 0 48 38" fill="none" style="flex-shrink:0">
+              <rect x="24" y="12" width="18" height="18" rx="4" fill="#9333EA"/>
+              <rect x="14" y="18" width="18" height="15" rx="3.5" fill="#7E22CE"/>
+              <rect x="6" y="23" width="22" height="11" rx="3" fill="#6B21A8"/>
+              <circle cx="12" cy="28.5" r="1.4" fill="#E9D5FF"/>
+              <circle cx="17" cy="28.5" r="1.4" fill="#E9D5FF"/>
+              <circle cx="22" cy="28.5" r="1.4" fill="#E9D5FF"/>
+            </svg>
+          </button>
+
+          <button class="invest-list-card" onclick="showToast('Criptomoedas (simulação)')">
+            <div>
+              <div class="invest-item-sub">Conheça</div>
+              <div class="invest-item-title">Criptomoedas</div>
+              <div class="invest-item-meta">Bitcoin, Dólar digital e mais</div>
+            </div>
+            <div style="display:flex;align-items:center;flex-shrink:0">
+              <div style="width:28px;height:28px;border-radius:50%;background:#3B82F6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid #ECEAEF">$</div>
+              <div style="width:28px;height:28px;border-radius:50%;background:#F59E0B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-left:-8px;border:2px solid #ECEAEF">&#8383;</div>
+            </div>
+          </button>
+
+          <div class="invest-section-title">Outros produtos</div>
+          <button class="invest-list-card" onclick="showToast('Agregador de Investimentos (simulação)')">
+            <div>
+              <div class="invest-item-title" style="font-size:15.5px">Agregador de Investimentos</div>
+              <div class="invest-item-meta" style="line-height:1.3">Veja todos os seus investimentos em<br>um único app</div>
+            </div>
+            <span style="color:#4A4952;font-size:20px">&rsaquo;</span>
+          </button>
+
+          <div class="invest-section-title">Investimentos em destaque</div>
+          <div class="invest-featured-row">
+            <button class="invest-featured-card" onclick="showToast('CDB 101,5% do CDI (simulação)')">
+              <div class="invest-featured-badges">
+                <span class="invest-cdb-pill">CDB</span>
+                <span class="invest-fgc-text">Proteção FGC</span>
+              </div>
+              <div class="invest-featured-rate">101,5% do CDI</div>
+              <div class="invest-featured-sub">17 JUNHO 2027 &middot; Nubank</div>
+            </button>
+            <button class="invest-featured-card" onclick="showToast('CDB 104% do CDI (simulação)')">
+              <div class="invest-featured-badges">
+                <span class="invest-cdb-pill">CDB</span>
+                <span class="invest-fgc-text">Proteção FGC</span>
+              </div>
+              <div class="invest-featured-rate">104% do CDI</div>
+              <div class="invest-featured-sub">19 DEZEMBRO 2027</div>
+            </button>
+          </div>
+
+          <button class="invest-insurance-row" onclick="showToast('Seguros Nubank (simulação)')">
+            <div>
+              <div class="invest-item-title" style="font-size:16.5px">Seguros</div>
+              <div class="invest-item-meta" style="line-height:1.35">Proteção para o seu patrimônio com os<br>seguros Nubank</div>
+            </div>
+            <span style="color:#4A4952;font-size:20px">&rsaquo;</span>
+          </button>
+
+          <div class="invest-rate-wrap">
+            <button class="invest-rate-link" onclick="showToast('Obrigado pela avaliação!')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+              <span>Avalie esta tela</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-loans" class="tab-pane">
+        <div class="loans-screen">
+          <div class="loans-top">
+            <div class="loans-title">Empréstimos</div>
+            <button class="invest-icon-btn" onclick="showToast('Ajuda de Empréstimos (demo)')" aria-label="Ajuda">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.4-2.2 1.8-2.2 3.3"/>
+                <circle cx="12" cy="16.9" r="0.85" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="loans-seg">
+            <button type="button" id="loansTabContract" class="loans-seg-btn active" onclick="switchLoansSubtab('contract')">Contratar</button>
+            <button type="button" id="loansTabTrack" class="loans-seg-btn" onclick="switchLoansSubtab('track')">Acompanhar</button>
+          </div>
+
+          <div id="loansContractView">
+            <div class="loans-sub-heading">Temos 3 opções para você</div>
+
+            <div class="loans-option-card">
+              <div class="loans-option-top">
+                <div class="loans-option-title-row">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#820AD1" stroke-width="1.7" stroke-linejoin="round">
+                    <path d="M12 4v3M7 11h10a2 2 0 0 1 2 2v6H5v-6a2 2 0 0 1 2-2z"/>
+                    <path d="M5 16c2 0 2 1.5 4 1.5s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 2-1.5"/>
+                  </svg>
+                  <span>Antecipação FGTS</span>
+                </div>
+                <button type="button" class="loans-sim-btn" onclick="showToast('Simular Antecipação FGTS (simulação)')">Simular</button>
+              </div>
+              <div class="loans-option-cols">
+                <div>
+                  <div class="loans-col-label">Antecipe até</div>
+                  <div class="loans-col-val">5 parcelas</div>
+                </div>
+                <div>
+                  <div class="loans-col-label">Taxas a partir de</div>
+                  <div class="loans-col-val">1,38% ao mês</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="loans-option-card">
+              <div class="loans-option-top">
+                <div class="loans-option-title-row">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#820AD1" stroke-width="1.7" stroke-linejoin="round">
+                    <path d="M3 10h18M6 10v7M10 10v7M14 10v7M18 10v7M2 20h20M12 3L2 8.5h20L12 3z"/>
+                  </svg>
+                  <span>Consignado</span>
+                </div>
+                <button type="button" class="loans-sim-btn" onclick="showToast('Simular Consignado (simulação)')">Simular</button>
+              </div>
+              <div class="loans-option-cols">
+                <div>
+                  <div class="loans-col-label">Parcelas até</div>
+                  <div class="loans-col-val">Margem disponível</div>
+                </div>
+                <div>
+                  <div class="loans-col-label">Taxas a partir de</div>
+                  <div class="loans-col-val">1,55% ao mês</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="loans-option-card">
+              <div class="loans-option-top">
+                <div class="loans-option-title-row">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#820AD1" stroke-width="1.7" stroke-linejoin="round">
+                    <path d="M4 20V6l8-3v17M12 9h8v11M2 20h20"/>
+                  </svg>
+                  <span>Consignado CLT</span>
+                </div>
+                <button type="button" class="loans-sim-btn" onclick="showToast('Simular Consignado CLT (simulação)')">Simular</button>
+              </div>
+              <div class="loans-option-cols">
+                <div>
+                  <div class="loans-col-label">Parcelas até</div>
+                  <div class="loans-col-val">Margem disponível</div>
+                </div>
+                <div>
+                  <div class="loans-col-label">Taxas a partir de</div>
+                  <div class="loans-col-val">2,95% ao mês</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="loans-sub-heading" style="margin-top:22px">Aumente suas chances de ter mais ofertas</div>
+            <div class="loans-boost-row">
+              <button type="button" class="loans-boost-card" onclick="showToast('Open Finance (simulação)')">
+                <div>
+                  <div class="loans-boost-title">Traga seus dados via Open Finance</div>
+                  <div class="loans-boost-sub">Compartilhar seus dados de outros bancos com o Nubank pode melhorar sua análise ...</div>
+                </div>
+                <div class="loans-boost-cta">Trazer dados &rsaquo;</div>
+              </button>
+              <button type="button" class="loans-boost-card" onclick="showToast('Portabilidade de salário (simulação)')">
+                <div>
+                  <div class="loans-boost-title">Receba seu salário aqui</div>
+                  <div class="loans-boost-sub">Concentre suas finanças fazendo a portabilidade do seu salário para o Nubank</div>
+                </div>
+                <div class="loans-boost-cta">Trazer salário &rsaquo;</div>
+              </button>
+            </div>
+
+            <div class="loans-sub-heading" style="margin-top:24px">Nossos empréstimos</div>
+            <div class="loans-catalog-card">
+              <button type="button" class="loans-catalog-item" onclick="showToast('Consignado CLT (simulação)')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" style="flex-shrink:0;margin-top:2px"><path d="M4 20V6l8-3v17M12 9h8v11M2 20h20"/></svg>
+                <div>
+                  <div class="loans-catalog-title">Consignado CLT</div>
+                  <div class="loans-catalog-sub">Parcelas descontadas da sua folha com as melhores taxas</div>
+                </div>
+              </button>
+              <button type="button" class="loans-catalog-item" onclick="showToast('Empréstimo Pessoal (simulação)')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="8.5" r="4.5"/><path d="M5.5 16.5h4.2l1.8 1.2h4.2a1.3 1.3 0 0 1 0 2.6H9.8l-4.3-1.2"/></svg>
+                <div>
+                  <div class="loans-catalog-title">Empréstimo Pessoal</div>
+                  <div class="loans-catalog-sub">Você gerencia tudo pelo app. Como e quando quiser.</div>
+                </div>
+              </button>
+              <button type="button" class="loans-catalog-item" onclick="showToast('Consignado (simulação)')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" style="flex-shrink:0;margin-top:2px"><path d="M3 10h18M6 10v7M10 10v7M14 10v7M18 10v7M2 20h20M12 3L2 8.5h20L12 3z"/></svg>
+                <div>
+                  <div class="loans-catalog-title">Consignado</div>
+                  <div class="loans-catalog-sub">Sem intermediários e com autonomia para gerenciar.</div>
+                </div>
+              </button>
+              <button type="button" class="loans-catalog-item" onclick="showToast('Antecipação FGTS (simulação)')">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" style="flex-shrink:0;margin-top:2px"><path d="M12 4v3M7 11h10a2 2 0 0 1 2 2v6H5v-6a2 2 0 0 1 2-2z"/></svg>
+                <div>
+                  <div class="loans-catalog-title">Antecipação FGTS</div>
+                  <div class="loans-catalog-sub">Antecipe até 5 parcelas do seu saque-aniversário.</div>
+                </div>
+              </button>
+            </div>
+
+            <button type="button" class="loans-rate-pill" onclick="showToast('Obrigado pela avaliação!')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+              <span>Avalie esta tela</span>
+            </button>
+          </div>
+
+          <div id="loansTrackView" style="display:none">
+            <div class="loans-option-card">
+              <div style="font-size:16px;font-weight:600;color:#18181C;margin-bottom:4px">Nenhum contrato ativo</div>
+              <div style="font-size:13.5px;color:#5C5B63">Quando você simular ou contratar um empréstimo, o acompanhamento aparece aqui.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-nucel" class="tab-pane">
+        <div class="nucel-screen">
+          <div class="nucel-top">
+            <div class="nucel-title">NuCel</div>
+            <button class="invest-icon-btn" onclick="showToast('Ajuda do NuCel (demo)')" aria-label="Ajuda">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.4-2.2 1.8-2.2 3.3"/>
+                <circle cx="12" cy="16.9" r="0.85" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="nucel-banner">
+            <svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ativação do chip NuCel">
+              <defs>
+                <linearGradient id="deskGrad" x1="0" y1="0" x2="400" y2="250" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D7D5DC"/>
+                  <stop offset="55%" stop-color="#CBC8D0"/>
+                  <stop offset="100%" stop-color="#B9B5BF"/>
+                </linearGradient>
+                <linearGradient id="simGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8A05BE"/>
+                  <stop offset="100%" stop-color="#5B058A"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="250" fill="url(#deskGrad)"/>
+              <ellipse cx="355" cy="115" rx="58" ry="62" fill="#467289"/>
+              <ellipse cx="355" cy="108" rx="46" ry="48" fill="#5D8BA2"/>
+              <ellipse cx="355" cy="106" rx="34" ry="34" fill="#2A4656"/>
+              <g transform="translate(92, 118) rotate(-18)">
+                <rect x="0" y="0" width="132" height="72" rx="14" fill="#18181D"/>
+                <rect x="7" y="7" width="118" height="58" rx="9" fill="#F6F5F9"/>
+                <rect x="18" y="18" width="44" height="6" rx="3" fill="#820AD1"/>
+                <rect x="18" y="30" width="66" height="5" rx="2.5" fill="#6D6C75"/>
+                <rect x="18" y="42" width="54" height="11" rx="5.5" fill="#820AD1"/>
+              </g>
+              <g transform="translate(178, 22) rotate(24)">
+                <rect x="0" y="0" width="84" height="126" rx="10" fill="url(#simGrad)"/>
+                <text x="14" y="26" fill="#FFFFFF" font-size="14" font-weight="700" font-family="sans-serif">nu</text>
+                <rect x="20" y="42" width="44" height="56" rx="6" fill="#C9A8E8" opacity="0.92"/>
+                <path d="M20 60h44M20 80h44M36 42v56M50 42v56" stroke="#7A28B8" stroke-width="2"/>
+                <path d="M68 42l16 14v28l-16 14z" fill="#820AD1" opacity="0.85"/>
+              </g>
+              <path d="M40 250c12-46 42-76 76-82 28-5 44 10 42 28-3 18-32 32-58 54z" fill="#D5B39A"/>
+              <path d="M258 0c-12 36-20 74-14 104 6 24 22 24 30 0 8-24 10-64 20-104z" fill="#D9B79E"/>
+            </svg>
+          </div>
+
+          <div class="nucel-sub">O chip de internet do Nubank</div>
+          <div class="nucel-price">A partir de R$ 30</div>
+
+          <div class="nucel-cta-wrap">
+            <button type="button" class="nucel-cta-btn" onclick="showToast('Planos NuCel a partir de R$ 30 (simulação)')">Conhecer planos</button>
+          </div>
+
+          <div class="nucel-benefits-card">
+            <button type="button" class="nucel-benefit-row" onclick="showToast('Conexão 5G NuCel (simulação)')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#25242B" style="flex-shrink:0">
+                <rect x="3" y="15" width="3" height="5" rx="1"/>
+                <rect x="8.5" y="12" width="3" height="8" rx="1"/>
+                <rect x="14" y="8.5" width="3" height="11.5" rx="1"/>
+                <rect x="19.5" y="5" width="3" height="15" rx="1"/>
+              </svg>
+              <span class="nucel-benefit-text">Traga seu número para um plano com conexão 5G sem complicações</span>
+            </button>
+
+            <button type="button" class="nucel-benefit-row" onclick="showToast('App do Nu e WhatsApp à vontade (simulação)')">
+              <div style="display:flex;align-items:center;flex-shrink:0;width:30px">
+                <span style="width:18px;height:18px;border-radius:50%;background:#820AD1;color:#fff;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">nu</span>
+                <span style="width:18px;height:18px;border-radius:50%;background:#25D366;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-6px;border:1.5px solid #ECEAEF">&#9990;</span>
+              </div>
+              <span class="nucel-benefit-text">App do Nu e WhatsApp à vontade, incluindo ligações de voz e vídeo</span>
+            </button>
+
+            <button type="button" class="nucel-benefit-row" onclick="showToast('Caixinha Turbo 120% do CDI (simulação)')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" stroke-linejoin="round" style="flex-shrink:0">
+                <rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/>
+                <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>
+                <path d="M12 13.5v3.5M13.2 14.5c-.3-.2-.7-.3-1.1-.3-.6 0-1 .3-1 .7 0 .4.3.6 1 .8.7.2 1 .4 1 .8 0 .4-.4.7-1 .7-.4 0-.8-.1-1.1-.4"/>
+              </svg>
+              <span class="nucel-benefit-text">Caixinha Turbo exclusiva NuCel que rende 120% do CDI</span>
+            </button>
+
+            <button type="button" class="nucel-benefit-row" onclick="showToast('Sem multas e tudo pelo app do Nu (simulação)')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25242B" stroke-width="1.7" stroke-linejoin="round" style="flex-shrink:0">
+                <rect x="6" y="3.5" width="12" height="17" rx="2.5"/>
+                <path d="M9 7.5h6M9 10.5h6M9 13.5h2.5M13.5 13.5H15M9 16.5h2.5M13.5 16.5H15"/>
+              </svg>
+              <span class="nucel-benefit-text">Liberdade para ajustar ou cancelar, sem multas e tudo pelo app do Nu</span>
+            </button>
+          </div>
+
+          <button type="button" class="nucel-rate-pill" onclick="showToast('Obrigado pela avaliação!')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+            <span>Avalie esta tela</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="tab-benefits" class="tab-pane">
+        <div class="sub-header">
+          <div style="font-size:18px;font-weight:600">Benefícios</div>
+          <div style="font-size:12.5px;opacity:.85;margin-top:4px">Descontos e cashback (simulação)</div>
+        </div>
+        <div class="stack" style="margin-top:14px">
+          <div class="card">
+            <div class="loan-title">Cashback &amp; Gift Cards</div>
+            <div class="loan-sub">Aguardando prints desta aba para detalhar.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TELA CHEIA: ÁREA PIX ==================== -->
+    <div id="pixScreen" class="pix-screen" aria-hidden="true">
+      <div class="pix-top-bar">
+        <button class="pix-icon-btn" onclick="closePixScreen()" aria-label="Fechar Área Pix">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <button class="pix-icon-btn" onclick="showToast('Ajuda da Área Pix (demo)')" aria-label="Ajuda Pix">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M9.6 9.4a2.4 2.4 0 0 1 4.6.9c0 1.4-2.2 1.8-2.2 3.3"/>
+            <circle cx="12" cy="16.9" r="0.85" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pix-scroll">
+        <div class="pix-title">Área Pix</div>
+
+        <div class="pix-how-link">
+          <button onclick="showToast('Como funciona o Pix (demo)')">Como funciona?</button>
+        </div>
+
+        <div class="pix-input-box">
+          <input id="pixQuickInput" type="text" placeholder="Digite tudo: chave e valor" onkeydown="if(event.key==='Enter') submitPixQuick()" />
+          <button class="pix-send-arrow" onclick="submitPixQuick()" aria-label="Enviar chave e valor">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4l16 8-16 8 3.6-8L4 4z"/>
+              <path d="M7.6 12H20"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pix-grid">
+          <button class="pix-action" onclick="openTransferScreen()">
+            <div class="pix-circle-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="12" rx="2"/>
+                <circle cx="11" cy="12" r="2.2"/>
+                <path d="M17 16v-5M14.8 13.2L17 11l2.2 2.2"/>
+              </svg>
+            </div>
+            <span class="pix-action-label">Transferir</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Pix no crédito (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="6" y="3.5" width="12" height="17" rx="2.5"/>
+                <rect x="9.5" y="7" width="5" height="3.5" rx="0.8"/>
+              </svg>
+              <span class="pix-badge">R$400</span>
+            </div>
+            <span class="pix-action-label">Pix no crédito</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Ler QR code (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="4" y="4" width="6.5" height="6.5" rx="1"/>
+                <rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/>
+                <rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/>
+                <path d="M14 14h2v2h-2zM18 17h2v3h-2zM14 18.5h2V20h-2z"/>
+              </svg>
+            </div>
+            <span class="pix-action-label">Ler QR code</span>
+          </button>
+
+          <button class="pix-action" onclick="openSheet('pixCopiaCola')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+              </svg>
+            </div>
+            <span class="pix-action-label">Pix Copia e Cola</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Cobrar via Pix (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                <path d="M4 5.5h16v11H9.5L5.5 20v-3.5H4z"/>
+                <path d="M12 8.2v5.6M13.5 9.6c-.4-.3-.9-.5-1.5-.5-.9 0-1.5.4-1.5 1 0 .6.6.9 1.5 1.1.9.2 1.5.5 1.5 1.1 0 .6-.6 1-1.5 1-.6 0-1.2-.2-1.6-.6"/>
+              </svg>
+            </div>
+            <span class="pix-action-label">Cobrar</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Depositar via Pix (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <rect x="4" y="6" width="16" height="12" rx="2"/>
+                <circle cx="11" cy="12" r="2.2"/>
+                <path d="M17 11v5M14.8 13.8L17 16l2.2-2.2"/>
+              </svg>
+            </div>
+            <span class="pix-action-label">Depositar</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Pix por voz (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <rect x="9" y="4" width="6" height="10" rx="3"/>
+                <path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M9.5 20.5h5"/>
+              </svg>
+              <span class="pix-badge">Novo</span>
+            </div>
+            <span class="pix-action-label">Pix por voz</span>
+          </button>
+
+          <button class="pix-action" onclick="showToast('Pix por aproximação (simulação)')">
+            <div class="pix-circle-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                <path d="M9.5 14.5a3.5 3.5 0 0 0 0-5"/>
+                <path d="M12.5 17a7 7 0 0 0 0-10"/>
+                <path d="M15.5 19.5a10.5 10.5 0 0 0 0-15"/>
+              </svg>
+              <span class="pix-badge">Novo</span>
+            </div>
+            <span class="pix-action-label">Pix por aproximação</span>
+          </button>
+        </div>
+
+        <button class="pix-protected-card" onclick="showToast('Pix Protegido (simulação)')">
+          <div>
+            <div class="pix-protected-title">Conheça o Pix Protegido</div>
+            <div class="pix-protected-sub">Um seguro para Pix, conta e cartão em caso de fraudes e golpes.</div>
+          </div>
+          <svg width="46" height="46" viewBox="0 0 48 48" style="flex-shrink:0">
+            <rect x="10" y="9" width="24" height="31" rx="5" fill="#B9C8FF"/>
+            <rect x="14" y="13" width="16" height="19" rx="2.5" fill="#FFFFFF"/>
+            <circle cx="34" cy="33" r="8" fill="#820AD1"/>
+            <path d="M30.8 33.2l2.2 2.2 4.2-4.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="pix-group-title">Preferências</div>
+        <button class="pix-list-item" onclick="showToast('Pix automático (simulação)')">
+          <div class="pix-list-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M20 12a8 8 0 1 1-2.3-5.6"/>
+              <path d="M20 5v4h-4"/>
+              <path d="M12 8.5v7M13.3 10c-.3-.2-.8-.4-1.3-.4-.7 0-1.2.3-1.2.8 0 .5.4.7 1.2.9.8.2 1.2.4 1.2 1 0 .5-.5.8-1.2.8-.5 0-1-.1-1.3-.4"/>
+            </svg>
+            <span>Pix automático</span>
+          </div>
+          <span style="color:#66656E;font-size:18px">&rsaquo;</span>
+        </button>
+
+        <button class="pix-list-item" onclick="showToast('Registrar ou trazer chaves (simulação)')">
+          <div class="pix-list-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/>
+            </svg>
+            <span>Registrar ou trazer chaves</span>
+          </div>
+          <span style="color:#66656E;font-size:18px">&rsaquo;</span>
+        </button>
+
+        <button class="pix-list-item" onclick="showToast('Meus limites Pix (simulação)')">
+          <div class="pix-list-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M4 9h14M15 6l3 3-3 3M20 15H6M9 12l-3 3 3 3"/>
+            </svg>
+            <span>Meus limites</span>
+          </div>
+          <span style="color:#66656E;font-size:18px">&rsaquo;</span>
+        </button>
+
+        <div class="pix-group-title">Suporte</div>
+        <button class="pix-list-item" onclick="showToast('Contestação de transações Pix (simulação)')">
+          <div class="pix-list-left">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <polygon points="12,3 21,12 12,21 3,12"/>
+              <path d="M12 7.5v5.5"/>
+              <circle cx="12" cy="16.2" r="0.9" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Contestação de transações Pix</span>
+          </div>
+          <span style="color:#66656E;font-size:18px">&rsaquo;</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TELA CHEIA: TRANSFERIR PIX ==================== -->
+    <div id="transferScreen" class="transfer-screen" aria-hidden="true">
+      <div class="transfer-top-bar">
+        <button class="pix-icon-btn" onclick="closeTransferScreen()" aria-label="Fechar Transferir">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <div style="width:34px"></div>
+      </div>
+
+      <div class="transfer-scroll">
+        <div class="transfer-title">Para quem você quer<br>transferir?</div>
+
+        <div class="transfer-label">Insira o dado de quem vai receber</div>
+        <div class="transfer-input-wrap">
+          <input id="transferSearchInput" type="text" placeholder="Nome, CPF/CNPJ ou chave Pix" oninput="renderTransferContacts()" onkeydown="if(event.key==='Enter') proceedTransferWithInput()" />
+          <button class="pix-icon-btn" onclick="showToast('Ler QR code Pix (simulação)')" aria-label="QR code">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="1"/>
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/>
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/>
+              <path d="M14 14h2v2h-2zM18 17h2v3h-2zM14 18.5h2V20h-2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="transfer-section-title">Você sempre costuma pagar</div>
+        <div class="frequent-row">
+          <button class="frequent-btn" onclick="selectRecipient('Thais Silva', 'PICPAY')">
+            <div class="frequent-avatar">TS</div>
+            <div class="frequent-name">Thais Silva</div>
+            <div class="frequent-bank">PICPAY</div>
+          </button>
+          <button class="frequent-btn" onclick="selectRecipient('Gessica Diniz', 'PICPAY')">
+            <div class="frequent-avatar">GD</div>
+            <div class="frequent-name">Gessica Diniz</div>
+            <div class="frequent-bank">PICPAY</div>
+          </button>
+          <button class="frequent-btn" onclick="selectRecipient('Vera Pedrozo', 'PAGSEGURO INT...')">
+            <div class="frequent-avatar">VP</div>
+            <div class="frequent-name">Vera Pedrozo</div>
+            <div class="frequent-bank">PAGSEGURO INT...</div>
+          </button>
+        </div>
+
+        <div class="transfer-section-title">Todos os seus contatos</div>
+        <div id="transferContactsList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TELA CHEIA: CONFIRMAR QUEM VAI RECEBER ==================== -->
+    <div id="confirmPixScreen" class="confirm-screen" aria-hidden="true">
+      <div class="confirm-top-bar">
+        <button class="pix-icon-btn" onclick="closeConfirmPixScreen()" aria-label="Voltar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="confirm-scroll">
+        <div class="confirm-title">Confirme quem vai<br>receber</div>
+
+        <div class="confirm-avatar-wrap">
+          <div id="confirmAvatar" class="confirm-avatar">AA</div>
+          <div id="confirmName" class="confirm-recipient-name">ALEXANDRE PEDROZO AGUIAR</div>
+        </div>
+
+        <div class="confirm-row" style="cursor:default">
+          <div class="confirm-row-left">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3L2 8.5h20L12 3z"/>
+            </svg>
+            <div id="confirmBank" class="confirm-row-title">99PAY IP S.A.</div>
+          </div>
+        </div>
+
+        <div class="confirm-row" style="cursor:default">
+          <div class="confirm-row-left">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.7" stroke-linejoin="round">
+              <rect x="9.5" y="4" width="5" height="5" rx="1" transform="rotate(45 12 6.5)"/>
+              <rect x="4" y="9.5" width="5" height="5" rx="1" transform="rotate(45 6.5 12)"/>
+              <rect x="15" y="9.5" width="5" height="5" rx="1" transform="rotate(45 17.5 12)"/>
+              <rect x="9.5" y="15" width="5" height="5" rx="1" transform="rotate(45 12 17.5)"/>
+            </svg>
+            <div>
+              <div id="confirmKey" class="confirm-row-title">03096337020</div>
+              <div id="confirmKeyType" class="confirm-row-sub">CPF</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="confirm-row" onclick="showToast('Selecionar outra instituição (simulação)')">
+          <div class="confirm-row-left">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3L2 8.5h20L12 3z"/>
+            </svg>
+            <div class="confirm-row-title">Outra instituição</div>
+          </div>
+          <span style="color:#44434A;font-size:20px;line-height:1">&rsaquo;</span>
+        </button>
+
+        <div class="confirm-toggle-row">
+          <span style="font-size:15px;font-weight:500;color:#18181C">Salvar contato</span>
+          <button id="saveContactSwitch" type="button" class="confirm-switch" aria-pressed="false" onclick="toggleSaveContactSwitch()"></button>
+        </div>
+      </div>
+
+      <div class="confirm-footer">
+        <button class="confirm-btn" onclick="confirmRecipientAndOpenAmount()">Confirmar</button>
+      </div>
+    </div>
+
+    <!-- ==================== TELA CHEIA: TRANSFERIR VALOR / PAGANDO COM ==================== -->
+    <div id="amountPixScreen" class="amount-screen" aria-hidden="true">
+      <div class="amount-top-bar">
+        <button class="pix-icon-btn" onclick="closeAmountPixScreen()" aria-label="Voltar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="amount-scroll">
+        <div class="amount-label-sm">Transferir para</div>
+        <div id="amountRecipientName" class="amount-recipient">ALEXANDRE PEDROZO AGUIAR</div>
+
+        <div class="amount-label-sm">Valor</div>
+        <div class="amount-field-wrap">
+          <input id="amountPixInput" class="amount-input" type="text" inputmode="decimal" value="R$ 0,00" oninput="formatAmountInput(this)" />
+        </div>
+
+        <div class="amount-methods-header">
+          <div class="amount-methods-title">Pagando com</div>
+          <button class="pix-icon-btn" onclick="togglePrivacy()" aria-label="Ocultar valores">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#4D4C54" stroke-width="1.8" stroke-linecap="round">
+              <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="2.7" fill="#4D4C54" stroke="none"/>
+              <path d="M4 20L20 4"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="amount-grid">
+          <button type="button" class="amount-method-card selected" data-method="conta" onclick="selectPaymentMethod('conta', this)">
+            <div class="amount-method-top">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.7" stroke-linejoin="round">
+                <rect x="3" y="6" width="18" height="12" rx="2"/>
+                <circle cx="12" cy="12" r="2.3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="amount-method-title">Conta Nubank</div>
+              <div id="methodBalanceVal" class="amount-method-sub">Atual: R$ 1.518,58<br>Envio imediato</div>
+            </div>
+          </button>
+
+          <button type="button" class="amount-method-card" data-method="credito" onclick="selectPaymentMethod('credito', this)">
+            <div class="amount-method-top">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.7">
+                <rect x="6" y="3.5" width="12" height="17" rx="2.5"/>
+                <circle cx="12" cy="10" r="1.4" fill="#222228" stroke="none"/>
+              </svg>
+              <span class="amount-badge-purple">12x com juros</span>
+            </div>
+            <div>
+              <div class="amount-method-title">Crédito Nubank</div>
+              <div id="methodCreditVal" class="amount-method-sub">Limite: R$ 400,11<br>Envio imediato</div>
+            </div>
+          </button>
+
+          <button type="button" class="amount-method-card" data-method="combinado" onclick="selectPaymentMethod('combinado', this)">
+            <div class="amount-method-top">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222228" stroke-width="1.8" stroke-linecap="round">
+                <path d="M5 19L19 5"/>
+                <circle cx="7.5" cy="7.5" r="2.2"/>
+                <circle cx="16.5" cy="16.5" r="2.2"/>
+              </svg>
+              <span class="amount-badge-purple">Novo</span>
+            </div>
+            <div>
+              <div class="amount-method-title">Saldo + Crédito<br>combinados</div>
+              <div id="methodCombinedVal" class="amount-method-sub">R$ 1.918,69<br>Envio imediato</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="amount-confirm-footer">
+        <button class="amount-confirm-btn" onclick="submitAmountPix()">Continuar</button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. REVISÃO: VOCÊ VAI ENVIAR ==================== -->
+    <div id="reviewPixScreen" class="pix-flow-screen" aria-hidden="true">
+      <div class="pix-flow-top">
+        <button class="pix-icon-btn" onclick="closeReviewPixScreen()" aria-label="Voltar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="pix-flow-scroll">
+        <div class="review-title">Você vai enviar</div>
+        <div class="review-block">
+          <div>
+            <div id="reviewAmountVal" class="review-val">R$ 0,01</div>
+            <div id="reviewSourceVal" class="review-sub">Conta Nubank</div>
+          </div>
+          <button class="pix-icon-btn" onclick="backToAmountFromReview()" aria-label="Editar valor">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--nu-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+          </button>
+        </div>
+        <div class="review-arrow">&darr;</div>
+        <div class="review-block" style="padding-bottom:18px">
+          <div>
+            <div id="reviewDestName" class="review-dest-name">ALEXANDRE PEDROZO AGUIAR</div>
+            <div id="reviewDestBank" class="review-dest-bank">99PAY IP S.A.</div>
+            <div id="reviewDestKey" class="review-sub">03096337020</div>
+          </div>
+        </div>
+        <div class="review-row">
+          <div>
+            <div class="review-row-label">Detalhes</div>
+          </div>
+          <span style="color:#44434A;font-size:18px">&#8964;</span>
+        </div>
+        <div class="review-row">
+          <div>
+            <div class="review-row-label">Quando</div>
+            <div class="review-row-val">Agora, sem repetir</div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--nu-purple)" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        </div>
+        <div class="review-row">
+          <div>
+            <div class="review-row-label">Via</div>
+            <div class="review-row-val">Pix</div>
+          </div>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--nu-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        </div>
+        <div class="review-row" style="border-bottom:1px solid #E5E4EA">
+          <div>
+            <div class="review-row-label">Mensagem</div>
+          </div>
+          <span style="color:var(--nu-purple);font-size:22px;line-height:1">+</span>
+        </div>
+      </div>
+      <div class="review-footer">
+        <div>
+          <div id="reviewTotalVal" style="font-size:16px;font-weight:600;color:#18181C">R$ 0,01</div>
+          <div style="font-size:12.5px;color:#6B6A72">Valor Total</div>
+        </div>
+        <button class="review-send-btn" onclick="openPinPixScreen()">Enviar</button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. SENHA DE 4 DÍGITOS ==================== -->
+    <div id="pinPixScreen" class="pix-flow-screen" aria-hidden="true">
+      <div class="pix-flow-top">
+        <button class="pix-icon-btn" onclick="closePinPixScreen()" aria-label="Voltar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="pix-flow-scroll">
+        <div class="pin-title">Digite sua senha de 4<br>dígitos</div>
+        <div class="pin-sub">Essa é a mesma senha de 4 dígitos do<br>seu cartão do Nubank.</div>
+        <div class="pin-dots">
+          <span class="pin-dot" id="pinDot0"></span>
+          <span class="pin-dot" id="pinDot1"></span>
+          <span class="pin-dot" id="pinDot2"></span>
+          <span class="pin-dot" id="pinDot3"></span>
+        </div>
+      </div>
+      <div class="pin-keypad">
+        <button type="button" class="pin-key" onclick="pressPinKey('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPinBackspace()" aria-label="Apagar">&#9003;</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('6')">6</button>
+        <button type="button" class="pin-key pin-key-ok" onclick="confirmPinPix()">OK</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('9')">9</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('.')">.-</button>
+        <button type="button" class="pin-key" style="grid-column:2" onclick="pressPinKey('0')">0</button>
+      </div>
+    </div>
+
+    <!-- ==================== 3. PROGRESSO: TRANSFERINDO / GERANDO / PRONTO ==================== -->
+    <div id="progressPixScreen" class="pix-flow-screen progress-screen" aria-hidden="true">
+      <div id="progressStep1" class="progress-step-label">Transferindo...</div>
+      <div id="progressStep2" class="progress-step-label done" style="display:none">Gerando<br>comprovante...</div>
+      <div id="progressStep3" class="progress-step-label" style="display:none">Pronto!</div>
+      <div class="progress-track-lg">
+        <div id="progressFillBar" class="progress-fill-lg"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. TRANSFERÊNCIA CONCLUÍDA ==================== -->
+    <div id="donePixScreen" class="pix-flow-screen done-screen" aria-hidden="true">
+      <div class="pix-flow-top">
+        <button class="pix-icon-btn" onclick="finishPixFlowToHome()" aria-label="Fechar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4D4C54" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="pix-flow-scroll">
+        <div class="done-hero">
+          <div class="done-illustration">
+            <svg width="136" height="106" viewBox="0 0 136 106" fill="none">
+              <ellipse cx="44" cy="40" rx="8" ry="5" transform="rotate(-18 44 40)" fill="#9333EA"/>
+              <path d="M52 54L84 12L108 32L95 40L106 58L74 78L52 54Z" fill="#4CA168"/>
+              <circle cx="80" cy="44" r="11" fill="#2E7D4B"/>
+              <path d="M77 40h6M77 48h6M80 38v12" stroke="#D8F3DC" stroke-width="2" stroke-linecap="round"/>
+              <path d="M22 52L64 42L76 86L34 96L22 52Z" fill="#7D8CE8"/>
+              <path d="M22 52L64 42L68 58L26 68L22 52Z" fill="#9AA7F5"/>
+              <circle cx="33" cy="64" r="8" fill="#820AD1"/>
+              <circle cx="88" cy="70" r="11" fill="#9333EA"/>
+              <circle cx="94" cy="65" r="4" fill="#C084FC" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="done-title">Sua transferência foi concluída</div>
+          <div id="doneAmountVal" class="done-amount">R$ 0,01</div>
+          <div id="doneDestName" class="done-recipient-line">Para <strong>ALEXANDRE PEDROZO AGUIAR</strong></div>
+        </div>
+        <div class="done-meta-row">
+          <span style="color:#6B6A72">Instituição</span>
+          <strong id="doneBankVal" style="color:#2A2A30;font-weight:500">99PAY IP S.A.</strong>
+        </div>
+        <div class="done-meta-row">
+          <span style="color:#6B6A72">Quando</span>
+          <strong style="color:#2A2A30;font-weight:500">Agora</strong>
+        </div>
+        <div class="done-protect-card" onclick="showToast('Proteção para seu Pix (simulação)')">
+          <div>
+            <div class="done-protect-title">Proteção para seu Pix</div>
+            <div class="done-protect-sub">Proteja seu Pix, conta e cartão em<br>caso de fraudes e golpes</div>
+          </div>
+          <svg width="50" height="46" viewBox="0 0 50 46" fill="none" style="flex-shrink:0">
+            <rect x="8" y="8" width="22" height="30" rx="5" fill="#B8C7F8"/>
+            <rect x="12" y="12" width="14" height="18" rx="2" fill="#FFFFFF"/>
+            <path d="M35 16L44 20V29C44 35 39.8 39.5 35 41C30.2 39.5 26 35 26 29V20L35 16Z" fill="#7D8CE8"/>
+            <path d="M31.5 28.5L34 31L39 26" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="done-footer">
+        <button class="done-receipt-btn" onclick="openReceiptPixScreen()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round">
+            <path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21V3z"/>
+            <path d="M9.5 8h5M9.5 12h5M9.5 16h2.5"/>
+          </svg>
+          <span>Abrir comprovante</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 5. COMPROVANTE DE TRANSFERÊNCIA ==================== -->
+    <div id="receiptPixScreen" class="pix-flow-screen" aria-hidden="true">
+      <div class="pix-flow-top">
+        <button class="pix-icon-btn" onclick="finishPixFlowToHome()" aria-label="Fechar comprovante">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <button class="pix-icon-btn" onclick="shareReceiptJpg()" aria-label="Compartilhar em JPG">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        </button>
+      </div>
+      <div class="pix-flow-scroll">
+        <div class="receipt-brand" style="gap:6px;align-items:center">
+          <span style="font-size:32px;font-weight:800;letter-spacing:-1.6px;line-height:1">nu</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:8px">
+            <circle cx="12" cy="12" r="10.5" fill="#6F6E76"/>
+            <path d="M7.6 12.3l3.1 3.1 6.1-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="receipt-title">Comprovante de<br>transferência</div>
+        <div id="receiptDateVal" class="receipt-date">18 DEZ 2026 - 13:02:05</div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Valor</span>
+          <strong id="receiptAmountVal">R$ 0,01</strong>
+        </div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Tipo de transferência</span>
+          <strong>Pix</strong>
+        </div>
+        <div class="receipt-section">Destino</div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Nome</span>
+          <strong id="receiptDestName">ALEXANDRE PEDROZO AGUIAR</strong>
+        </div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">CPF</span>
+          <strong id="receiptDestKey">&#8226;&#8226;&#8226;.963.370-&#8226;&#8226;</strong>
+        </div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Instituição</span>
+          <strong id="receiptDestBank">99PAY IP S.A.</strong>
+        </div>
+        <div class="receipt-section">Origem</div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Nome</span>
+          <strong>Alexandre Pedrozo Aguiar</strong>
+        </div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">Instituição</span>
+          <strong id="receiptOriginInst">NU PAGAMENTOS - IP</strong>
+        </div>
+        <div class="receipt-row">
+          <span style="color:#5C5B63">CPF</span>
+          <strong>&#8226;&#8226;&#8226;.963.370-&#8226;&#8226;</strong>
+        </div>
+        <div class="receipt-legal">
+          Nu Pagamentos S.A. - Instituição de Pagamento<br>
+          CNPJ 18.236.120/0001-58<br><br>
+          <span style="color:#5C5B63;font-size:13px">ID da transação:</span><br>
+          <strong id="receiptTxId" style="font-size:13.5px;word-break:break-all">E18236120202612181556s158bacb651</strong><br><br>
+          <span style="color:#5C5B63">Estamos aqui para ajudar se você tiver alguma dúvida.</span><br><br>
+          <span style="color:var(--nu-purple);font-weight:600">Me ajuda &rarr;</span><br><br>
+          <span style="color:#5C5B63;font-size:13px">Ouvidoria: 0800 887 0463 ou demais canais em nubank.com.br/contatos#ouvidoria (Atendimento das 8h às 18h em dias úteis).</span>
+        </div>
+      </div>
+      <div style="padding:12px 18px 24px;background:#F4F3F7;flex-shrink:0;border-top:1px solid #E5E4EA">
+        <button type="button" onclick="shareReceiptJpg()" style="width:100%;border:none;border-radius:999px;padding:15px 20px;background:#820AD1;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>Compartilhar em JPG</span>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ==================== TELA CHEIA: EXTRATO (IGUAL AO PRINT) ==================== -->
+    <div id="statementScreen" class="statement-screen" aria-hidden="true">
+      <div class="statement-topbar">
+        <button class="pix-icon-btn" onclick="closeStatementScreen()" aria-label="Voltar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="statement-top-actions">
+          <button class="pix-icon-btn" onclick="togglePrivacy()" aria-label="Ocultar saldo">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="pix-icon-btn" onclick="openNewTxSheet()" aria-label="Adicionar lançamento">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="statement-scroll">
+        <div class="statement-seg">
+          <button type="button" id="stmtTabUse" class="statement-seg-btn active" onclick="switchStatementMode('use')">Usar</button>
+          <button type="button" id="stmtTabSave" class="statement-seg-btn" onclick="switchStatementMode('save')">Guardar</button>
+        </div>
+
+        <div class="statement-hero">
+          <button type="button" class="statement-balance-link" onclick="showToast('Detalhes do saldo principal')">
+            <span>Saldo principal</span><span>&rsaquo;</span>
+          </button>
+          <div class="statement-balance-val" id="stmtBalanceVal" data-edit-key="balance" data-edit-label="Saldo principal" data-edit-type="currency">R$ 1.346,17</div>
+          <div class="statement-cdi-pill">100% do CDI</div>
+        </div>
+
+        <div class="statement-quick-row">
+          <button type="button" class="statement-quick-btn" onclick="showToast('Trazer dinheiro (simulação)')">
+            <div class="statement-quick-circle">&darr;</div><span class="statement-quick-label">Trazer<br>dinheiro</span>
+          </button>
+          <button type="button" class="statement-quick-btn" onclick="closeStatementScreen();openTransferScreen()">
+            <div class="statement-quick-circle">&#8644;</div><span class="statement-quick-label">Transferir</span>
+          </button>
+          <button type="button" class="statement-quick-btn" onclick="showToast('Pagar (simulação)')">
+            <div class="statement-quick-circle">III</div><span class="statement-quick-label">Pagar</span>
+          </button>
+          <button type="button" class="statement-quick-btn" onclick="closeStatementScreen();switchTab('invest')">
+            <div class="statement-quick-circle">&#8599;</div><span class="statement-quick-label">Investir</span>
+          </button>
+        </div>
+
+        <div class="statement-sep-card" onclick="openSheet('caixinhas')">
+          <div><div class="statement-sep-title">Saldo separado</div><div class="statement-sep-sub">Separe para usar em breve</div></div>
+          <span style="font-size:20px;color:#2A2A30">+</span>
+        </div>
+
+        <div class="statement-row-head">
+          <div class="statement-section-title">Outros bancos</div>
+          <button type="button" class="statement-link-purple" onclick="showToast('Conectar conta (simulação)')">Conectar conta</button>
+        </div>
+        <div class="statement-banks-grid">
+          <div class="statement-bank-card">
+            <div><div class="statement-bank-name">InfinitoPay</div><div class="statement-bank-val static-zero">R$ 0,00</div></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:#18181B;border:3px solid #22C55E"></div>
+          </div>
+          <div class="statement-bank-card">
+            <div><div class="statement-bank-name">Sofisa</div><div class="statement-bank-val static-zero">R$ 0,00</div></div>
+            <div style="font-size:10px;font-weight:800;color:#0F766E">Sofisa</div>
+          </div>
+        </div>
+
+        <div class="statement-section-title" style="margin-bottom:8px">Próximos pagamentos</div>
+        <button type="button" class="statement-list-item" onclick="showToast('Contas futuras (simulação)')">
+          <div><div class="statement-list-title">Contas</div><div class="statement-list-sub">Encontre suas contas passadas e futuras organizadas no mesmo lugar</div></div>
+          <span style="color:#67666E;font-size:18px">&rsaquo;</span>
+        </button>
+        <button type="button" class="statement-list-item" onclick="showToast('Resumo financeiro (simulação)')">
+          <div><div class="statement-list-title">Resumo financeiro</div><div class="statement-list-sub">Confira a análise dos seus gastos de dezembro</div></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="background:var(--nu-purple);color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px">Novo</span>
+            <span style="color:#67666E;font-size:18px">&rsaquo;</span>
+          </div>
+        </button>
+
+        <button type="button" class="statement-rate-row" onclick="showToast('Obrigado pela avaliação!')">
+          <span>&#9825;</span><span>Avalie esta tela</span>
+        </button>
+
+        <div class="statement-section-title" style="margin-bottom:12px">Histórico</div>
+        <div class="statement-search-box">
+          <span style="color:#67666E">&#128269;</span>
+          <input id="stmtSearchInput" type="text" placeholder="Buscar" oninput="renderStatementList()" />
+        </div>
+        <div class="statement-filters-row">
+          <button type="button" class="statement-filter-chip active" data-filter="all" onclick="setStatementFilter('all', this)">Todos</button>
+          <button type="button" class="statement-filter-chip" data-filter="out" onclick="setStatementFilter('out', this)">Enviados</button>
+          <button type="button" class="statement-filter-chip" data-filter="in" onclick="setStatementFilter('in', this)">Recebidos</button>
+        </div>
+        <div id="statementTxGroups"></div>
+      </div>
+    </div>
+
+    <!-- ==================== BARRA INFERIOR ==================== -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="home" onclick="switchTab('home')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Início</span>
+      </button>
+      <button class="nav-btn" data-nav="invest" onclick="switchTab('invest')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19V11M12 19V5M19 19v-7"/></svg>
+        <span>Investimentos</span>
+      </button>
+      <button class="nav-btn" data-nav="loans" onclick="switchTab('loans')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="4.5"/><path d="M12 6.3v4.4M5.5 16.5h4.2l1.8 1.2h4.2a1.3 1.3 0 0 1 0 2.6H9.8l-4.3-1.2"/></svg>
+        <span>Empréstimos</span>
+      </button>
+      <button class="nav-btn" data-nav="nucel" onclick="switchTab('nucel')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2.5"/></svg>
+        <span>NuCel</span>
+      </button>
+      <button class="nav-btn" data-nav="benefits" onclick="switchTab('benefits')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+        <span>Benefícios</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet -->
+    <div id="backdrop" class="backdrop" onclick="closeSheet(event)">
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div id="sheetBody"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
