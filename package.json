@@ -1,0 +1,22 @@
+{
+  "name": "special-guacamole",
+  "version": "1.0.0",
+  "description": "Interface de estudo em HTML, CSS e JavaScript puro com: - Tela de biometria com desbloqueio imediato - Edição de textos e valores por toque longo (5 segundos) em todas as páginas - Fluxo Pix completo com geração de comprovante em JPG - Ícone e `manifest.json` configurados para uso como app (PWA)",
+  "main": "app.js",
+  "scripts": {
+    "build": "node scripts/build-apk-assets.js",
+    "android": "npm run build && npx cap sync android",
+    "apk": "npm run android && cd android && ./gradlew assembleDebug"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0"
+  }
+}
